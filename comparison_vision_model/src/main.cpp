@@ -1,10 +1,12 @@
 #include "auto_box_initializer.hpp"
 #include "nanotrack_v2_explicit.hpp"
+#include "u2netp_auto_init.hpp"
 
 #include <opencv2/core.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
+#include <opencv2/tracking.hpp>
 #include <opencv2/video/tracking.hpp>
 #include <opencv2/videoio.hpp>
 
@@ -40,13 +42,19 @@ struct CliOptions {
     std::string frames_dir;
     int camera_id = 0;
     bool use_camera = false;
-    std::string backend = "opencv"; // "opencv" (cv::TrackerNano), "explicit" (white-box C++), or "vittrack"
+    std::string backend = "opencv"; // opencv | explicit | nanotrack_v1 | nanotrack_v3 | vittrack | csrt | kcf | mil
     std::string backbone_path = "models/nanotrack_backbone_sim.onnx";
     std::string head_path = "models/nanotrack_head_sim.onnx";
+    std::string v1_backbone_path = "models_zoo/nanotrack_v1_backbone.onnx";
+    std::string v1_head_path = "models_zoo/nanotrack_v1_head.onnx";
+    std::string v3_backbone_path = "models_zoo/nanotrack_v3_backbone.onnx";
+    std::string v3_head_path = "models_zoo/nanotrack_v3_head.onnx";
     std::string vit_path = "models/object_tracking_vittrack_2023sep.onnx";
+    std::string u2net_path = "models_zoo/u2netp.onnx";
     bool has_manual_roi = false;
     cv::Rect manual_roi;
     bool auto_init = false;
+    bool auto_u2net = false;
     int start_frame = 0;
     int max_frames = 0;
     float score_thresh = 0.45f;
@@ -119,9 +127,10 @@ void printUsage(const char* prog) {
         << "                          Press [A] for C++ auto-detection, [B] to hot-swap NanoTrackV2 / VitTrack,\n"
         << "                          [SPACE] to pause/resume frame, [C] to clear box, [Q]/[ESC] to quit.\n"
         << "  --roi <x,y,w,h>         Specify manual target bounding box via CLI coordinates\n"
-        << "  --auto-init             Auto-detect tight foreground product box on startup\n\n"
+        << "  --auto-u2net            Zero-click neural salient foreground box detection via U2-Netp ONNX\n"
+        << "  --auto-init             Auto-detect tight foreground product box via classical CIE-Lab rule\n\n"
         << "Tracker backend & model options:\n"
-        << "  --backend <name>        opencv (cv::TrackerNano, default) | explicit (white-box C++) | vittrack\n"
+        << "  --backend <name>        opencv (NanoTrackV2) | explicit | nanotrack_v1 | nanotrack_v3 | vittrack | csrt | kcf | mil\n"
         << "  --score-thresh <f>      Visibility confidence threshold (default: 0.45)\n\n"
         << "Output & integration options:\n"
         << "  --headless              Disable GUI window (requires --roi or --auto-init)\n"
@@ -142,6 +151,7 @@ public:
             safe = cv::Rect(frame.cols / 4, frame.rows / 4, frame.cols / 2, frame.rows / 2);
         }
         backend_ = opt_.backend;
+        generic_cv_.release();
         if (backend_ == "opencv") {
             cv::TrackerNano::Params params;
             params.backbone = opt_.backbone_path;
@@ -151,11 +161,26 @@ public:
         } else if (backend_ == "explicit") {
             nano_exp_.loadModels(opt_.backbone_path, opt_.head_path);
             nano_exp_.init(frame, safe);
+        } else if (backend_ == "nanotrack_v1") {
+            nano_exp_.loadModels(opt_.v1_backbone_path, opt_.v1_head_path);
+            nano_exp_.init(frame, safe);
+        } else if (backend_ == "nanotrack_v3") {
+            nano_exp_.loadModels(opt_.v3_backbone_path, opt_.v3_head_path);
+            nano_exp_.init(frame, safe);
         } else if (backend_ == "vittrack") {
             cv::TrackerVit::Params params;
             params.net = opt_.vit_path;
             vit_cv_ = cv::TrackerVit::create(params);
             vit_cv_->init(frame, safe);
+        } else if (backend_ == "csrt") {
+            generic_cv_ = cv::TrackerCSRT::create();
+            generic_cv_->init(frame, safe);
+        } else if (backend_ == "kcf") {
+            generic_cv_ = cv::TrackerKCF::create();
+            generic_cv_->init(frame, safe);
+        } else if (backend_ == "mil") {
+            generic_cv_ = cv::TrackerMIL::create();
+            generic_cv_->init(frame, safe);
         } else {
             throw std::runtime_error("Unknown --backend: " + backend_);
         }
@@ -173,12 +198,21 @@ public:
         if (backend_ == "opencv") {
             ok = nano_cv_->update(frame, box);
             out_score = nano_cv_->getTrackingScore();
-        } else if (backend_ == "explicit") {
+        } else if (backend_ == "explicit" || backend_ == "nanotrack_v1" || backend_ == "nanotrack_v3") {
             ok = nano_exp_.update(frame, box);
             out_score = nano_exp_.getTrackingScore();
         } else if (backend_ == "vittrack") {
             ok = vit_cv_->update(frame, box);
             out_score = vit_cv_->getTrackingScore();
+        } else if (generic_cv_) {
+            ok = generic_cv_->update(frame, box);
+            out_score = ok ? 1.0f : 0.0f;
+            if (ok) {
+                box &= cv::Rect(0, 0, frame.cols, frame.rows);
+                if (box.width >= 6 && box.height >= 6) last_box_ = box;
+            }
+            out_box = last_box_;
+            return ok;
         }
         if (ok) {
             box &= cv::Rect(0, 0, frame.cols, frame.rows);
@@ -199,6 +233,7 @@ private:
     cv::Ptr<cv::TrackerNano> nano_cv_;
     feichu::NanoTrackV2Explicit nano_exp_;
     cv::Ptr<cv::TrackerVit> vit_cv_;
+    cv::Ptr<cv::Tracker> generic_cv_;
     cv::Rect last_box_;
     bool active_ = false;
 };
@@ -541,6 +576,10 @@ int main(int argc, char** argv) {
             opt.has_manual_roi = true;
         } else if (a == "--auto-init") {
             opt.auto_init = true;
+        } else if (a == "--auto-u2net") {
+            opt.auto_u2net = true;
+        } else if (a == "--u2net") {
+            opt.u2net_path = nextArg();
         } else if (a == "--start-frame") {
             opt.start_frame = std::max(0, std::stoi(nextArg()));
         } else if (a == "--max-frames") {
@@ -577,7 +616,22 @@ int main(int argc, char** argv) {
     };
     resolveModel(opt.backbone_path);
     resolveModel(opt.head_path);
+    resolveModel(opt.v1_backbone_path);
+    resolveModel(opt.v1_head_path);
+    resolveModel(opt.v3_backbone_path);
+    resolveModel(opt.v3_head_path);
     resolveModel(opt.vit_path);
+    resolveModel(opt.u2net_path);
+    if (!fs::exists(opt.u2net_path)) {
+        std::string alt_u2 = "models/u2netp.onnx";
+        resolveModel(alt_u2);
+        if (fs::exists(alt_u2)) opt.u2net_path = alt_u2;
+    }
+
+    feichu::U2NetpNeuralAutoInitializer u2net;
+    if (fs::exists(opt.u2net_path)) {
+        u2net.load(opt.u2net_path);
+    }
 
     FrameSource src;
     if (!src.open(opt)) {
@@ -605,9 +659,13 @@ int main(int argc, char** argv) {
         init_roi = opt.manual_roi & cv::Rect(0, 0, first_frame.cols, first_frame.rows);
         init_mode = "manual_cli_roi";
         tracker.init(first_frame, init_roi);
+    } else if (opt.auto_u2net && u2net.isLoaded()) {
+        init_roi = u2net.detectForegroundBox(first_frame);
+        init_mode = "auto_u2netp_neural_saliency";
+        tracker.init(first_frame, init_roi);
     } else if (opt.auto_init) {
-        init_roi = feichu::proposeTightProductBoxCpp(first_frame);
-        init_mode = "auto_lab_perimeter";
+        init_roi = u2net.isLoaded() ? u2net.detectForegroundBox(first_frame) : feichu::proposeTightProductBoxCpp(first_frame);
+        init_mode = u2net.isLoaded() ? "auto_u2netp_neural_saliency" : "auto_lab_perimeter";
         tracker.init(first_frame, init_roi);
     } else if (opt.headless) {
         std::cerr << "[ERROR] --headless requires --roi x,y,w,h or --auto-init.\n";
@@ -812,17 +870,21 @@ int main(int argc, char** argv) {
                     paused = !paused;
                 } else if (key == 'c' || key == 'C') {
                     tracker.clear();
-                } else if (key == 'a' || key == 'A' || key == 'r' || key == 'R') {
-                    init_roi = feichu::proposeTightProductBoxCpp(frame);
+                } else if (key == 'a' || key == 'A' || key == 'r' || key == 'R' || key == 'u' || key == 'U') {
+                    init_roi = u2net.isLoaded() ? u2net.detectForegroundBox(frame) : feichu::proposeTightProductBoxCpp(frame);
                     tracker.configure(opt);
                     tracker.init(frame, init_roi);
-                    std::cout << "[AUTO-LOCK] Backend=" << opt.backend << " | ROI=("
+                    std::cout << "[AUTO-LOCK " << (u2net.isLoaded() ? "U2Netp-Neural" : "CIE-Lab")
+                              << "] Backend=" << opt.backend << " | ROI=("
                               << init_roi.x << "," << init_roi.y << ","
                               << init_roi.width << "," << init_roi.height << ")\n";
                 } else if (key == 'b' || key == 'B') {
-                    if (opt.backend == "opencv") opt.backend = "explicit";
-                    else if (opt.backend == "explicit") opt.backend = "vittrack";
-                    else opt.backend = "opencv";
+                    static const std::vector<std::string> kBackends = {
+                        "opencv", "vittrack", "nanotrack_v3", "nanotrack_v1", "explicit", "csrt", "kcf", "mil"
+                    };
+                    auto it = std::find(kBackends.begin(), kBackends.end(), opt.backend);
+                    if (it == kBackends.end() || (it + 1) == kBackends.end()) opt.backend = kBackends.front();
+                    else opt.backend = *(it + 1);
                     tracker.configure(opt);
                     if (tracker.isActive()) {
                         tracker.init(frame, box);

@@ -12,7 +12,7 @@ find_package(Protobuf QUIET CONFIG)
 if(NOT TARGET protobuf::libprotobuf)
     find_package(Protobuf QUIET)
 endif()
-find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio highgui dnn video)
+find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio highgui dnn video tracking)
 
 add_executable(nanotrack_v2_tracker
     src/main.cpp

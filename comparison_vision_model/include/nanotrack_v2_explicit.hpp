@@ -101,10 +101,14 @@ public:
         std::vector<cv::Mat> outs;
         head_.forward(outs, std::vector<std::string>{"output1", "output2"});
 
-        const cv::Mat& cls_out = outs[0]; // [1, 2, 16, 16]
-        const cv::Mat& reg_out = outs[1]; // [1, 4, 16, 16]
+        const cv::Mat& cls_out = outs[0]; // [1, 2, S, S] (S=16 for V1/V2, S=15 for V3)
+        const cv::Mat& reg_out = outs[1]; // [1, 4, S, S]
 
-        const int S = cfg_.score_size;
+        const int S = cls_out.size[2];
+        if (S != cfg_.score_size) {
+            cfg_.score_size = S;
+            buildWindowAndGrid();
+        }
         const int N = S * S;
         const float* cls_bg = cls_out.ptr<float>(0, 0);
         const float* cls_fg = cls_out.ptr<float>(0, 1);
@@ -112,6 +116,10 @@ public:
         const float* reg_t = reg_out.ptr<float>(0, 1);
         const float* reg_r = reg_out.ptr<float>(0, 2);
         const float* reg_b = reg_out.ptr<float>(0, 3);
+
+        // NanoTrack V3 outputs stride-normalized ltrb (<8), whereas V1/V2 output 255-px search ltrb
+        const float center_span = reg_l[N / 2] + reg_r[N / 2];
+        const float reg_mul = (center_span < 8.0f) ? static_cast<float>(cfg_.total_stride) : 1.0f;
 
         const float target_w_in_x = w_ * scale_z;
         const float target_h_in_x = h_ * scale_z;
@@ -142,10 +150,10 @@ public:
             const float e1 = std::exp(cls_fg[i] - m);
             const float score = e1 / (e0 + e1);
 
-            const float x1 = grid_x_[i] - reg_l[i];
-            const float y1 = grid_y_[i] - reg_t[i];
-            const float x2 = grid_x_[i] + reg_r[i];
-            const float y2 = grid_y_[i] + reg_b[i];
+            const float x1 = grid_x_[i] - reg_l[i] * reg_mul;
+            const float y1 = grid_y_[i] - reg_t[i] * reg_mul;
+            const float x2 = grid_x_[i] + reg_r[i] * reg_mul;
+            const float y2 = grid_y_[i] + reg_b[i] * reg_mul;
 
             const float pw = std::max(4.0f, x2 - x1);
             const float ph = std::max(4.0f, y2 - y1);
