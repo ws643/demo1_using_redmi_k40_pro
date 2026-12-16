@@ -1,0 +1,12 @@
+# Private SSH keys (each developer generates their own via `python host/phone_runner.py init-phone`)
+keys/
+
+# Large recorded raw/edited videos and local run outputs
+runs/
+*.mp4
+*.mkv
+
+# Python caches
+__pycache__/
+*.pyc
+.venv/
