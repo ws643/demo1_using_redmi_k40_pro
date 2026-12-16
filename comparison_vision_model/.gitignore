@@ -1,0 +1,8 @@
+build/
+*.exe
+*.obj
+*.o
+*.avi
+*.mp4
+models_zoo/
+__pycache__/

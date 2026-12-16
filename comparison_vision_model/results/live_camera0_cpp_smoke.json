@@ -1,0 +1,15 @@
+{
+  "backend": "opencv",
+  "init_mode": "auto_lab_perimeter",
+  "initial_roi": [0, 0, 1280, 720],
+  "frames_processed": 30,
+  "locked_frames": 30,
+  "lock_rate": 1.0000,
+  "center_hit_rate": 1.0000,
+  "latency_p50_ms": 25.6661,
+  "latency_p95_ms": 61.1444,
+  "latency_mean_ms": 29.3889,
+  "fps_p50": 38.9619,
+  "score_p50": 0.8254,
+  "sharpness_p50": 58.2676
+}
