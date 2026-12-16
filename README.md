@@ -26,13 +26,13 @@ filming_robot_edge/
 
 ---
 
-## 二、队友新电脑 3 分钟上手步骤（Windows 10/11）
+## 二、复现步骤（Windows 10/11）
 
 ### 前置条件
 * **电脑端**：Windows 10/11（自带 `ssh`/`scp`），已装 **Python 3.10+**；
 * **手机端**：Android 12+ 手机（需高通芯片测端侧），打开 **开发者选项 → USB 调试**，已安装 **Termux**（F-Droid 版），USB 数据线连电脑并点击“允许 USB 调试”。
 
-### 第 1 步：安装电脑端依赖（仅 2 行）
+### 第 1 步：安装电脑端依赖
 
 ```powershell
 # 1. 安装 scrcpy（内置 adb，用于 USB 调试与摄像头 H.264 实时流；装完重开一下终端生效）
@@ -42,7 +42,7 @@ winget install --id Genymobile.scrcpy --exact
 python -m pip install opencv-python av
 ```
 
-### 第 2 步：一键初始化手机 Termux（每台新手机只需做 1 次）
+### 第 2 步：初始化手机 Termux
 
 在项目根目录打开 PowerShell：
 
