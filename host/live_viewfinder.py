@@ -24,7 +24,7 @@ import sys
 import threading
 import time
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import av
 import cv2
@@ -52,16 +52,24 @@ def find_scrcpy_assets() -> Tuple[str, Path, str]:
         if not adb_exe and (sdir / "adb.exe").exists():
             adb_exe = str(sdir / "adb.exe")
 
-    # 2. Check Windows WinGet Packages directory
+    # 2. Check Windows WinGet Packages & Android SDK / scrcpy local directories
     if not adb_exe or not server_path:
-        base = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WinGet" / "Packages"
-        for pkg in base.glob("Genymobile.scrcpy*"):
-            if not adb_exe:
-                for p in pkg.rglob("adb.exe"):
+        local_app = Path(os.environ.get("LOCALAPPDATA", ""))
+        sdk_adb = local_app / "Android" / "platform-tools" / "adb.exe"
+        if not adb_exe and sdk_adb.exists():
+            adb_exe = str(sdk_adb)
+        for search_root in [
+            local_app / "Microsoft" / "WinGet" / "Packages",
+            local_app / "Android" / "scrcpy",
+        ]:
+            if not search_root.exists():
+                continue
+            for p in search_root.rglob("adb.exe"):
+                if not adb_exe:
                     adb_exe = str(p)
                     break
-            if not server_path:
-                for p in pkg.rglob("scrcpy-server"):
+            for p in search_root.rglob("scrcpy-server"):
+                if not server_path:
                     server_path = p
                     break
 
@@ -127,89 +135,109 @@ def detect_foreground_roi(gray: np.ndarray) -> Tuple[int, int, int, int]:
     return best_x, best_y, win_w, win_h
 
 
+sys.path.insert(0, str(PROJECT_ROOT))
+from edge.edge_pipeline import FastS1Tracker, default_vittrack_model_path, propose_tight_product_box_bgr
+from host.external_api import ExternalBridgeServer
+
+
 class LiveBoxTracker:
-    """Real-time OpenCV NCC tracker + Laplacian sharpness probe for preview mode."""
+    """
+    Asynchronous Zero-Lag S1 Tracker (VitTrack ONNX 698 KB primary + CIE-Lab Full-Box Tight Init).
 
-    def __init__(self, ds: int = 4, pad_ds: int = 18) -> None:
-        self.ds = ds
-        self.pad_ds = pad_ds
-        self.bbox: Optional[Tuple[int, int, int, int]] = None
-        self.template_ds: Optional[np.ndarray] = None
-        self.frame_count = 0
+    Runs inference in a dedicated background thread consuming ONLY the newest camera frame
+    (ring-buffer size = 1, stale frames dropped in O(1)), so the `cv2.imshow` UI loop never
+    stalls or accumulates buffer latency when moving the product box.
+    """
 
-    def reset(self, custom_bbox: Optional[Tuple[int, int, int, int]] = None) -> None:
-        self.bbox = custom_bbox
-        self.template_ds = None
-        self.frame_count = 0
+    def __init__(self) -> None:
+        self._core = FastS1Tracker(model_path=default_vittrack_model_path(), work_max_w=640)
+        self._lock = threading.Lock()
+        self._cond = threading.Condition(self._lock)
+        self._pending_frame: Optional[np.ndarray] = None
+        self._pending_seq: int = 0
+        self._consumed_seq: int = 0
+        self.dropped_stale_frames: int = 0
+        self.s2_source: str = "local_lab_tight_init"
+        self.s2_readable: Optional[bool] = None
+        self._latest_info: dict = {
+            "bbox": (420, 200, 440, 320),
+            "dx": 0.0,
+            "dy": 0.0,
+            "in_center": False,
+            "sharpness": 0.0,
+            "conf": 0.0,
+            "visible": False,
+            "backend": self._core.backend_name,
+            "s2_source": self.s2_source,
+            "s2_readable": None,
+            "infer_ms": 0.0,
+        }
+        self._stop = False
+        self._worker = threading.Thread(target=self._loop, name="AsyncVitTrackWorker", daemon=True)
+        self._worker.start()
+
+    def reset(
+        self,
+        custom_bbox: Optional[Tuple[int, int, int, int]] = None,
+        s2_source: str = "manual_or_relock",
+        s2_readable: Optional[bool] = None,
+    ) -> None:
+        with self._cond:
+            self._core.reset(custom_bbox)
+            self.s2_source = s2_source
+            if s2_readable is not None:
+                self.s2_readable = s2_readable
+
+    def submit_and_peek(self, bgr: np.ndarray, seq: int) -> dict:
+        """Non-blocking O(1) frame handoff: returns latest tracked box immediately without waiting."""
+        with self._cond:
+            if self._pending_seq > self._consumed_seq:
+                self.dropped_stale_frames += 1
+            self._pending_frame = bgr
+            self._pending_seq = seq
+            self._cond.notify()
+            return dict(self._latest_info)
 
     def update(self, bgr: np.ndarray) -> dict:
-        gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
-        h, w = gray.shape
-        small = cv2.resize(gray, (w // self.ds, h // self.ds), interpolation=cv2.INTER_AREA)
-        sh, sw = small.shape
-        self.frame_count += 1
-
-        if self.bbox is None or (self.template_ds is None and self.bbox is not None):
-            if self.bbox is None:
-                self.bbox = detect_foreground_roi(gray)
-            x, y, bw, bh = self.bbox
-            sx, sy = x // self.ds, y // self.ds
-            sbw, sbh = max(8, bw // self.ds), max(8, bh // self.ds)
-            sx = min(sx, max(0, sw - sbw))
-            sy = min(sy, max(0, sh - sbh))
-            self.template_ds = small[sy : sy + sbh, sx : sx + sbw].astype(np.float32)
-            conf = 1.0
-        else:
-            x, y, bw, bh = self.bbox
-            assert self.template_ds is not None
-            t = self.template_ds
-            th, tw = t.shape
-            prev_sx, prev_sy = x // self.ds, y // self.ds
-            wx0 = max(0, prev_sx - self.pad_ds)
-            wy0 = max(0, prev_sy - self.pad_ds)
-            wx1 = min(sw, prev_sx + tw + self.pad_ds)
-            wy1 = min(sh, prev_sy + th + self.pad_ds)
-            search = small[wy0:wy1, wx0:wx1].astype(np.float32)
-            if search.shape[0] >= th and search.shape[1] >= tw:
-                res = cv2.matchTemplate(search, t, cv2.TM_CCOEFF_NORMED)
-                _, max_val, _, max_loc = cv2.minMaxLoc(res)
-                nsx = wx0 + max_loc[0]
-                nsy = wy0 + max_loc[1]
-                x = max(0, min(w - bw, nsx * self.ds))
-                y = max(0, min(h - bh, nsy * self.ds))
-                self.bbox = (x, y, bw, bh)
-                conf = float(max(0.0, min(1.0, max_val)))
-                if conf >= 0.75:
-                    new_patch = small[nsy : nsy + th, nsx : nsx + tw].astype(np.float32)
-                    if new_patch.shape == t.shape:
-                        self.template_ds = 0.90 * t + 0.10 * new_patch
-            else:
-                conf = 0.0
-
-        # Auto re-lock once after camera autofocus stabilizes (~25 frames)
-        if self.frame_count == 25:
-            self.bbox = detect_foreground_roi(gray)
-            x, y, bw, bh = self.bbox
-            sx, sy = x // self.ds, y // self.ds
-            sbw, sbh = max(8, bw // self.ds), max(8, bh // self.ds)
-            sx = min(sx, max(0, sw - sbw))
-            sy = min(sy, max(0, sh - sbh))
-            self.template_ds = small[sy : sy + sbh, sx : sx + sbw].astype(np.float32)
-
-        x, y, bw, bh = self.bbox
-        roi = gray[y : y + bh, x : x + bw]
-        sharp = float(cv2.Laplacian(roi, cv2.CV_64F).var()) if roi.size > 9 else 0.0
-        cx_norm = (x + bw * 0.5) / max(w, 1)
-        cy_norm = (y + bh * 0.5) / max(h, 1)
-        in_center = (0.20 <= cx_norm <= 0.80) and (0.20 <= cy_norm <= 0.80)
-        return {
-            "bbox": (x, y, bw, bh),
-            "dx": cx_norm - 0.5,
-            "dy": cy_norm - 0.5,
-            "in_center": in_center,
-            "sharpness": sharp,
-            "conf": conf,
+        """Synchronous single-frame call (used by `--smoke-test` or offline evaluation)."""
+        t0 = time.perf_counter()
+        res = self._core.update(bgr)
+        dt = (time.perf_counter() - t0) * 1000.0
+        bx, by, bw, bh = res["bbox"]
+        info = {
+            "bbox": (bx, by, bw, bh),
+            "dx": float(res["dx"]),
+            "dy": float(res["dy"]),
+            "in_center": bool(res["in_center_60"]),
+            "sharpness": float(res["laplacian_var"]),
+            "conf": float(res["confidence"]),
+            "visible": bool(res["visible"]),
+            "backend": res.get("backend", self._core.backend_name),
+            "s2_source": self.s2_source,
+            "s2_readable": self.s2_readable,
+            "infer_ms": round(dt, 2),
         }
+        with self._lock:
+            self._latest_info = info
+        return info
+
+    def _loop(self) -> None:
+        while not self._stop:
+            with self._cond:
+                if self._pending_seq <= self._consumed_seq and not self._stop:
+                    self._cond.wait(timeout=0.1)
+                if self._stop or self._pending_frame is None or self._pending_seq <= self._consumed_seq:
+                    continue
+                frm = self._pending_frame
+                self._consumed_seq = self._pending_seq
+            self.update(frm)
+
+    def close(self) -> None:
+        with self._cond:
+            self._stop = True
+            self._cond.notify_all()
+        if self._worker.is_alive():
+            self._worker.join(timeout=1.0)
 
 
 def draw_dashed_rect(img: np.ndarray, pt1: Tuple[int, int], pt2: Tuple[int, int], color, thickness: int = 1, dash: int = 14) -> None:
@@ -248,8 +276,10 @@ def draw_preview_overlay(frame: np.ndarray, info: dict, next_label: str, drag_re
     sharp = info["sharpness"]
     sharp_tag = "CLEAR" if sharp >= 20.0 else "LOW"
     ctr_tag = "OK" if info["in_center"] else "OFF"
+    btag = "VitTrack" if info.get("backend") == "vittrack_onnx" else "NCC"
     status = (
-        f"PREVIEW [{next_label}]  Sharp:{sharp:5.1f}({sharp_tag})  "
+        f"PREVIEW [{next_label}] [{btag} {info.get('conf', 0.0):.2f} {info.get('infer_ms', 0.0):.0f}ms]  "
+        f"Sharp:{sharp:5.1f}({sharp_tag})  "
         f"Center:{ctr_tag} (dx={info['dx']:+.2f}, dy={info['dy']:+.2f})  |  "
         f"SPACE:Record  R:Relock  Drag:Box  Q:Quit"
     )
@@ -361,6 +391,7 @@ class PhoneCameraStream:
 
         if connected is None:
             raise RuntimeError("Timed out waiting for scrcpy-server H.264 camera bytes.")
+        connected.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         connected.settimeout(5.0)
         self.sock = connected
         self._first_chunk = first_chunk
@@ -446,6 +477,9 @@ def main() -> int:
     p.add_argument("--size", default="1280x720")
     p.add_argument("--auto-produce", action="store_true", help="Auto-run Snapdragon 888 produce + QA after recording both")
     p.add_argument("--smoke-test", action="store_true", help="Headless 3s smoke test to verify stream + clean MP4 encoding")
+    p.add_argument("--http-api-port", type=int, default=8790, help="HTTP REST external command API port (0 to disable)")
+    p.add_argument("--udp-cmd-port", type=int, default=9876, help="Inbound UDP JSON command port")
+    p.add_argument("--udp-target", default="", help="Optional external ESP32/gimbal host:port for 30Hz servo_delta UDP push")
     args = p.parse_args()
 
     adb, server_path, version = find_scrcpy_assets()
@@ -479,22 +513,34 @@ def main() -> int:
 
         if args.smoke_test:
             tracker = LiveBoxTracker()
-            info = tracker.update(frame)
-            print(f"[SmokeTest] Preview overlay ready: bbox={info['bbox']}, sharpness={info['sharpness']:.2f}")
-            test_mp4 = task_dir / "smoke_clean.mp4"
-            rec = CleanMp4Recorder(test_mp4, w, h, fps=30)
-            q: queue.Queue = queue.Queue(maxsize=120)
-            stream.set_record_queue(q)
-            end_t = time.time() + 2.0
-            while time.time() < end_t:
-                try:
-                    f = q.get(timeout=0.2)
-                    rec.write(f)
-                except queue.Empty:
-                    pass
-            stream.set_record_queue(None)
-            dur = rec.close()
-            print(f"[SmokeTest] Clean MP4 saved: {test_mp4} ({rec.frame_count} frames, {dur:.2f}s, {test_mp4.stat().st_size} bytes)")
+            try:
+                # Warm up over 8 frames so Camera2 AE/AF settles
+                info = tracker.update(frame)
+                for _ in range(8):
+                    time.sleep(0.06)
+                    _, f_next = stream.get_latest()
+                    if f_next is not None:
+                        info = tracker.update(f_next)
+                print(
+                    f"[SmokeTest] Preview overlay ready ({info.get('backend')}): "
+                    f"bbox={info['bbox']}, conf={info['conf']:.3f}, sharpness={info['sharpness']:.2f}, infer={info['infer_ms']:.2f}ms"
+                )
+                test_mp4 = task_dir / "smoke_clean.mp4"
+                rec = CleanMp4Recorder(test_mp4, w, h, fps=30)
+                q: queue.Queue = queue.Queue(maxsize=120)
+                stream.set_record_queue(q)
+                end_t = time.time() + 2.0
+                while time.time() < end_t:
+                    try:
+                        f = q.get(timeout=0.2)
+                        rec.write(f)
+                    except queue.Empty:
+                        pass
+                stream.set_record_queue(None)
+                dur = rec.close()
+                print(f"[SmokeTest] Clean MP4 saved: {test_mp4} ({rec.frame_count} frames, {dur:.2f}s, {test_mp4.stat().st_size} bytes)")
+            finally:
+                tracker.close()
             return 0
 
         win_name = "Redmi K40 Pro Live Viewfinder"
@@ -542,8 +588,50 @@ def main() -> int:
                 except queue.Empty:
                     continue
 
+        pending_remote_toggle: List[str] = []
+
+        def on_external_action(act: str, payload: dict) -> dict:
+            if act == "init_box":
+                b = payload.get("bbox", [0, 0, 100, 100])
+                tracker.reset(tuple(int(v) for v in b), s2_source="external_init_box")
+                return {"ok": True, "bbox": b}
+            if act == "relock_auto":
+                tracker.reset(None, s2_source="external_relock_auto")
+                return {"ok": True}
+            if act == "inject_s2_grounding":
+                b = payload.get("bbox")
+                cb = tuple(int(v) for v in b) if isinstance(b, (list, tuple)) and len(b) == 4 else None
+                tracker.reset(
+                    cb,
+                    s2_source=str(payload.get("model", "s2_vlm_grounding")),
+                    s2_readable=payload.get("readable") if isinstance(payload.get("readable"), bool) else None,
+                )
+                return {"ok": True, "s2_source": tracker.s2_source}
+            if act == "start_record":
+                if not recording:
+                    pending_remote_toggle.append("start")
+                return {"ok": True, "scheduled": "start_record"}
+            if act == "stop_record":
+                if recording:
+                    pending_remote_toggle.append("stop")
+                return {"ok": True, "scheduled": "stop_record"}
+            return {"ok": True}
+
+        bridge: Optional[ExternalBridgeServer] = None
+        if args.http_api_port > 0:
+            bridge = ExternalBridgeServer(
+                task_id=args.task_id,
+                http_port=args.http_api_port,
+                udp_cmd_port=args.udp_cmd_port,
+                udp_target=args.udp_target,
+                on_action_hook=on_external_action,
+            )
+            hp, up = bridge.start()
+            print(f"[ExternalAPI] HTTP REST: http://127.0.0.1:{hp}/api/v1  |  UDP Cmd Port: {up}  |  UDP Target: {args.udp_target or 'none'}")
+
         print("\n=== 操作说明 ===")
-        print("  [预览中] 绿框实时跟踪物体，可按 R 重锁目标，或鼠标拖画绿框")
+        print("  [预览中] VitTrack 异步绿框实时跟踪（零队列积压），按 R 重锁目标，或鼠标拖画绿框")
+        print("  [外部API] 支持 HTTP POST /api/v1/command 与 UDP :9876 发送 One-by-One Step 闭环命令 / 订阅 30Hz UDP servo_delta")
         print("  [空格 SPACE] 开始录制（绿框立刻消失，录制 100% 干净原片）")
         print("  [再按 SPACE] 停止录制并保存（绿框恢复，自动切到下一个面）")
         print("  [Q 或 ESC]   退出窗口\n")
@@ -554,9 +642,19 @@ def main() -> int:
                 raise RuntimeError(f"Camera stream interrupted: {stream.error}")
             seq, cur = stream.get_latest()
             if cur is None or seq == last_seq:
-                key = cv2.waitKey(10) & 0xFF
+                key = cv2.waitKey(5) & 0xFF
             else:
                 last_seq = seq
+                cur_face_role = "front_logo" if faces[min(face_idx, len(faces) - 1)] == "front" else "right_texture"
+                info = tracker.submit_and_peek(cur, seq)
+                if bridge is not None:
+                    bridge.update_telemetry(
+                        seq=seq,
+                        info=info,
+                        phase=cur_face_role,
+                        recording=recording,
+                        dropped_frames=tracker.dropped_stale_frames,
+                    )
                 if recording:
                     # Clean live display with ZERO green box or overlay
                     elapsed = time.perf_counter() - rec_start_time
@@ -567,7 +665,6 @@ def main() -> int:
                     )
                     cv2.imshow(win_name, cur)
                 else:
-                    info = tracker.update(cur)
                     next_label = (
                         f"NEXT:{faces[face_idx].upper()}"
                         if face_idx < len(faces)
@@ -580,6 +677,11 @@ def main() -> int:
                     vis = draw_preview_overlay(cur, info, next_label, drag_state["rect"])
                     cv2.imshow(win_name, vis)
                 key = cv2.waitKey(1) & 0xFF
+
+            if pending_remote_toggle:
+                req_act = pending_remote_toggle.pop(0)
+                if (req_act == "start" and not recording) or (req_act == "stop" and recording):
+                    key = 32
 
             # Handle window closed with X button
             if cv2.getWindowProperty(win_name, cv2.WND_PROP_VISIBLE) < 1:
@@ -632,6 +734,9 @@ def main() -> int:
             dur = recorder.close()
             print(f"[REC STOP] Saved on exit: {recorder.out_path} ({dur:.2f}s)")
 
+        if bridge is not None:
+            bridge.stop()
+        tracker.close()
         cv2.destroyAllWindows()
     finally:
         stream.stop()

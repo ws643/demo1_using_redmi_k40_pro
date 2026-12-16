@@ -32,14 +32,21 @@ def find_scrcpy_and_adb() -> Tuple[str, str]:
     adb = shutil.which("adb")
     scrcpy = shutil.which("scrcpy")
     if not adb or not scrcpy:
-        base = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WinGet" / "Packages"
-        for pkg in base.glob("Genymobile.scrcpy*"):
-            for p in pkg.rglob("adb.exe"):
-                adb = str(p)
-                break
-            for p in pkg.rglob("scrcpy.exe"):
-                scrcpy = str(p)
-                break
+        local_app = Path(os.environ.get("LOCALAPPDATA", ""))
+        sdk_adb = local_app / "Android" / "platform-tools" / "adb.exe"
+        if not adb and sdk_adb.exists():
+            adb = str(sdk_adb)
+        for root in [local_app / "Microsoft" / "WinGet" / "Packages", local_app / "Android" / "scrcpy"]:
+            if not root.exists():
+                continue
+            for p in root.rglob("adb.exe"):
+                if not adb:
+                    adb = str(p)
+                    break
+            for p in root.rglob("scrcpy.exe"):
+                if not scrcpy:
+                    scrcpy = str(p)
+                    break
     if not adb or not scrcpy:
         raise FileNotFoundError("Could not locate adb.exe / scrcpy.exe. Install Genymobile.scrcpy first.")
     return adb, scrcpy
@@ -265,9 +272,12 @@ def cmd_deploy(args: argparse.Namespace) -> int:
     adb, _ = find_scrcpy_and_adb()
     serial = detect_serial(adb, args.serial)
     setup_usb_ssh_forward(adb, serial, args.port)
-    ssh_exec(f"mkdir -p {REMOTE_DIR}/bench {REMOTE_DIR}/runs", port=args.port)
+    ssh_exec(f"mkdir -p {REMOTE_DIR}/bench {REMOTE_DIR}/runs {REMOTE_DIR}/models", port=args.port)
     scp_to_phone(EDGE_DIR / "edge_pipeline.py", f"{REMOTE_DIR}/edge_pipeline.py", port=args.port)
     scp_to_phone(EDGE_DIR / "qa_validator.py", f"{REMOTE_DIR}/qa_validator.py", port=args.port)
+    vit_onnx = EDGE_DIR / "models" / "object_tracking_vittrack_2023sep.onnx"
+    if vit_onnx.exists():
+        scp_to_phone(vit_onnx, f"{REMOTE_DIR}/models/object_tracking_vittrack_2023sep.onnx", port=args.port)
     ssh_exec(f"chmod +x {REMOTE_DIR}/edge_pipeline.py {REMOTE_DIR}/qa_validator.py", port=args.port)
     print(f"Deployed edge scripts to Redmi K40 Pro ({serial}): {REMOTE_DIR}")
     return 0
