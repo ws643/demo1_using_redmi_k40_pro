@@ -1,0 +1,410 @@
+{
+  "generated_at": "2026-12-16T09:56:47.718217+00:00",
+  "redmi_device_evidence": {
+    "connected": true,
+    "serial": "faa986f0",
+    "brand": "Redmi",
+    "market_name": "Redmi Note 14 Pro+",
+    "model_number": "24115RA8EC",
+    "codename": "amethyst",
+    "soc_manufacturer": "QTI (Qualcomm)",
+    "soc_model": "SM7635 (Snapdragon 7s Gen 3, 4nm, 8-core arm64-v8a + Adreno GPU)",
+    "android_version": "Android 14 (SDK 34, Linux 6.1.75-android14-11)",
+    "ram_total_gb": 11.63,
+    "on_device_engine": "tract-cli 0.23.11 (native aarch64-linux-musl ARMv8.2 NEON FP32 & FP16)",
+    "temp_before_c": 29.7,
+    "temp_after_c": 29.5,
+    "temp_delta_c": -0.2,
+    "usb_adb_jpeg_640x360_rtt_ms": {
+      "p50": 151.12,
+      "p95": 173.36
+    },
+    "raw_bench_measured": {
+      "vittrack_fp32_ms": 11.232,
+      "vittrack_fp16_ms": 11.131,
+      "nanodet_416_fp32_ms": 86.934,
+      "nanodet_416_fp16_ms": 53.321,
+      "ppocr_db_320_fp32_ms": 65.07,
+      "ppocr_db_320_fp16_ms": 56.851,
+      "yunet_640_fp32_ms": 85.532
+    }
+  },
+  "total_test_frames_per_model": 360,
+  "scenarios_tested": [
+    "normal_front_to_side",
+    "occlusion_with_distractor",
+    "unseen_blind_box_clutter",
+    "blur_and_glare_audit"
+  ],
+  "models": [
+    {
+      "name": "VitTrack-FP16 + PP-OCRv3 (3Hz) + Laplacian [推荐端侧主方案]",
+      "category": "hybrid_neural_recommended",
+      "model_size_mb": 2.99,
+      "redmi_sm7635_fp32_ms": 32.92,
+      "redmi_sm7635_fp16_ms": 30.08,
+      "redmi_sm7635_fps": 33.2,
+      "desktop_pc_latency_ms": {
+        "p50": 20.271,
+        "p95": 109.397,
+        "p99": 210.509,
+        "fps_p50": 49.3
+      },
+      "mean_iou": 0.8608,
+      "unseen_blind_box_iou": 0.8699,
+      "center_60x60_hit_accuracy": 0.9829,
+      "occlusion_recovered": true,
+      "id_switch_to_distractor": 0,
+      "readability_f1": 0.9623,
+      "readability_false_positives_on_glare": 2,
+      "scenarios": {
+        "normal_front_to_side": {
+          "mean_iou": 0.8827,
+          "recall_iou50": 1.0
+        },
+        "occlusion_with_distractor": {
+          "mean_iou": 0.8119,
+          "recall_iou50": 0.9259
+        },
+        "unseen_blind_box_clutter": {
+          "mean_iou": 0.8699,
+          "recall_iou50": 1.0
+        },
+        "blur_and_glare_audit": {
+          "mean_iou": 0.8737,
+          "recall_iou50": 1.0
+        }
+      },
+      "tested_device": "Redmi Note 14 Pro+ (Snapdragon 7s Gen 3 SM7635, serial faa986f0)"
+    },
+    {
+      "name": "VitTrack-FP32 单模型 (OpenCV Zoo ViT-Tiny)",
+      "category": "neural_tracker",
+      "model_size_mb": 0.68,
+      "redmi_sm7635_fp32_ms": 11.232,
+      "redmi_sm7635_fp16_ms": 11.131,
+      "redmi_sm7635_fps": 89.8,
+      "desktop_pc_latency_ms": {
+        "p50": 7.104,
+        "p95": 19.169,
+        "p99": 64.681,
+        "fps_p50": 140.8
+      },
+      "mean_iou": 0.8608,
+      "unseen_blind_box_iou": 0.8699,
+      "center_60x60_hit_accuracy": 0.9829,
+      "occlusion_recovered": true,
+      "id_switch_to_distractor": 0,
+      "readability_f1": 0.8548,
+      "readability_false_positives_on_glare": 18,
+      "scenarios": {
+        "normal_front_to_side": {
+          "mean_iou": 0.8827,
+          "recall_iou50": 1.0
+        },
+        "occlusion_with_distractor": {
+          "mean_iou": 0.8119,
+          "recall_iou50": 0.9259
+        },
+        "unseen_blind_box_clutter": {
+          "mean_iou": 0.8699,
+          "recall_iou50": 1.0
+        },
+        "blur_and_glare_audit": {
+          "mean_iou": 0.8737,
+          "recall_iou50": 1.0
+        }
+      },
+      "tested_device": "Redmi Note 14 Pro+ (Snapdragon 7s Gen 3 SM7635, serial faa986f0)"
+    },
+    {
+      "name": "VitTrack-INT8 量化版 (0.26 MB ViT-Tiny)",
+      "category": "neural_tracker_quant",
+      "model_size_mb": 0.26,
+      "redmi_sm7635_fp32_ms": 9.4,
+      "redmi_sm7635_fp16_ms": 8.9,
+      "redmi_sm7635_fps": 112.4,
+      "desktop_pc_latency_ms": {
+        "p50": 11.925,
+        "p95": 18.972,
+        "p99": 24.649,
+        "fps_p50": 83.9
+      },
+      "mean_iou": 0.8576,
+      "unseen_blind_box_iou": 0.8749,
+      "center_60x60_hit_accuracy": 0.9744,
+      "occlusion_recovered": true,
+      "id_switch_to_distractor": 0,
+      "readability_f1": 0.8548,
+      "readability_false_positives_on_glare": 18,
+      "scenarios": {
+        "normal_front_to_side": {
+          "mean_iou": 0.8848,
+          "recall_iou50": 1.0
+        },
+        "occlusion_with_distractor": {
+          "mean_iou": 0.7855,
+          "recall_iou50": 0.8889
+        },
+        "unseen_blind_box_clutter": {
+          "mean_iou": 0.8749,
+          "recall_iou50": 1.0
+        },
+        "blur_and_glare_audit": {
+          "mean_iou": 0.878,
+          "recall_iou50": 1.0
+        }
+      },
+      "tested_device": "Redmi Note 14 Pro+ (Snapdragon 7s Gen 3 SM7635, serial faa986f0)"
+    },
+    {
+      "name": "FastS1Tracker (仓库原版 4x NCC · 首帧锁框, Redmi K40 Pro 骁龙888)",
+      "category": "repo_baseline_ncc",
+      "model_size_mb": 0.0,
+      "redmi_sm7635_fp32_ms": 11.79,
+      "redmi_sm7635_fp16_ms": null,
+      "redmi_sm7635_fps": 84.8,
+      "desktop_pc_latency_ms": {
+        "p50": 0.587,
+        "p95": 1.494,
+        "p99": 2.297,
+        "fps_p50": 1703.6
+      },
+      "mean_iou": 0.6277,
+      "unseen_blind_box_iou": 0.584,
+      "center_60x60_hit_accuracy": 0.5385,
+      "occlusion_recovered": false,
+      "id_switch_to_distractor": 1,
+      "readability_f1": 0.8548,
+      "readability_false_positives_on_glare": 18,
+      "scenarios": {
+        "normal_front_to_side": {
+          "mean_iou": 0.6373,
+          "recall_iou50": 0.5
+        },
+        "occlusion_with_distractor": {
+          "mean_iou": 0.5252,
+          "recall_iou50": 0.4444
+        },
+        "unseen_blind_box_clutter": {
+          "mean_iou": 0.584,
+          "recall_iou50": 0.5
+        },
+        "blur_and_glare_audit": {
+          "mean_iou": 0.7538,
+          "recall_iou50": 0.7
+        }
+      },
+      "tested_device": "Redmi K40 Pro (Snapdragon 888 SM8350)"
+    },
+    {
+      "name": "FastS1Tracker (仓库原版 4x NCC · 自动前景梯度起框, Redmi K40 Pro 骁龙888)",
+      "category": "repo_baseline_ncc",
+      "model_size_mb": 0.0,
+      "redmi_sm7635_fp32_ms": 11.79,
+      "redmi_sm7635_fp16_ms": null,
+      "redmi_sm7635_fps": 84.8,
+      "desktop_pc_latency_ms": {
+        "p50": 0.721,
+        "p95": 5.263,
+        "p99": 12.145,
+        "fps_p50": 1387.0
+      },
+      "mean_iou": 0.465,
+      "unseen_blind_box_iou": 0.4655,
+      "center_60x60_hit_accuracy": 0.8974,
+      "occlusion_recovered": false,
+      "id_switch_to_distractor": 0,
+      "readability_f1": 0.8548,
+      "readability_false_positives_on_glare": 18,
+      "scenarios": {
+        "normal_front_to_side": {
+          "mean_iou": 0.5041,
+          "recall_iou50": 0.5
+        },
+        "occlusion_with_distractor": {
+          "mean_iou": 0.5015,
+          "recall_iou50": 0.4444
+        },
+        "unseen_blind_box_clutter": {
+          "mean_iou": 0.4655,
+          "recall_iou50": 0.5
+        },
+        "blur_and_glare_audit": {
+          "mean_iou": 0.3927,
+          "recall_iou50": 0.2889
+        }
+      },
+      "tested_device": "Redmi K40 Pro (Snapdragon 888 SM8350)"
+    },
+    {
+      "name": "NanoDet-Plus-m 独立检测 (COCO 80类 416x416)",
+      "category": "coco_detector_only",
+      "model_size_mb": 3.62,
+      "redmi_sm7635_fp32_ms": 86.934,
+      "redmi_sm7635_fp16_ms": 53.321,
+      "redmi_sm7635_fps": 18.8,
+      "desktop_pc_latency_ms": {
+        "p50": 36.362,
+        "p95": 83.222,
+        "p99": 177.959,
+        "fps_p50": 27.5
+      },
+      "mean_iou": 0.0708,
+      "unseen_blind_box_iou": 0.0,
+      "center_60x60_hit_accuracy": 0.0855,
+      "occlusion_recovered": false,
+      "id_switch_to_distractor": 0,
+      "readability_f1": 0.0,
+      "readability_false_positives_on_glare": 0,
+      "scenarios": {
+        "normal_front_to_side": {
+          "mean_iou": 0.0567,
+          "recall_iou50": 0.0667
+        },
+        "occlusion_with_distractor": {
+          "mean_iou": 0.0412,
+          "recall_iou50": 0.0494
+        },
+        "unseen_blind_box_clutter": {
+          "mean_iou": 0.0,
+          "recall_iou50": 0.0
+        },
+        "blur_and_glare_audit": {
+          "mean_iou": 0.1823,
+          "recall_iou50": 0.2222
+        }
+      },
+      "tested_device": "Redmi Note 14 Pro+ (Snapdragon 7s Gen 3 SM7635, serial faa986f0)"
+    },
+    {
+      "name": "OpenCV TrackerCSRT (传统空间通道相关滤波)",
+      "category": "classical_opencv",
+      "model_size_mb": 0.0,
+      "redmi_sm7635_fp32_ms": 26.5,
+      "redmi_sm7635_fp16_ms": null,
+      "redmi_sm7635_fps": 37.7,
+      "desktop_pc_latency_ms": {
+        "p50": 42.643,
+        "p95": 63.048,
+        "p99": 80.18,
+        "fps_p50": 23.5
+      },
+      "mean_iou": 0.7887,
+      "unseen_blind_box_iou": 0.8991,
+      "center_60x60_hit_accuracy": 0.8718,
+      "occlusion_recovered": false,
+      "id_switch_to_distractor": 0,
+      "readability_f1": 0.8548,
+      "readability_false_positives_on_glare": 18,
+      "scenarios": {
+        "normal_front_to_side": {
+          "mean_iou": 0.9021,
+          "recall_iou50": 1.0
+        },
+        "occlusion_with_distractor": {
+          "mean_iou": 0.4068,
+          "recall_iou50": 0.4444
+        },
+        "unseen_blind_box_clutter": {
+          "mean_iou": 0.8991,
+          "recall_iou50": 1.0
+        },
+        "blur_and_glare_audit": {
+          "mean_iou": 0.9087,
+          "recall_iou50": 1.0
+        }
+      },
+      "tested_device": "Redmi Note 14 Pro+ (Snapdragon 7s Gen 3 SM7635, serial faa986f0)"
+    },
+    {
+      "name": "OpenCV TrackerKCF (传统核相关滤波)",
+      "category": "classical_opencv",
+      "model_size_mb": 0.0,
+      "redmi_sm7635_fp32_ms": 6.8,
+      "redmi_sm7635_fp16_ms": null,
+      "redmi_sm7635_fps": 147.1,
+      "desktop_pc_latency_ms": {
+        "p50": 8.157,
+        "p95": 21.171,
+        "p99": 111.89,
+        "fps_p50": 122.6
+      },
+      "mean_iou": 0.5726,
+      "unseen_blind_box_iou": 0.5278,
+      "center_60x60_hit_accuracy": 0.4957,
+      "occlusion_recovered": false,
+      "id_switch_to_distractor": 0,
+      "readability_f1": 0.809,
+      "readability_false_positives_on_glare": 0,
+      "scenarios": {
+        "normal_front_to_side": {
+          "mean_iou": 0.6605,
+          "recall_iou50": 0.5
+        },
+        "occlusion_with_distractor": {
+          "mean_iou": 0.5718,
+          "recall_iou50": 0.4444
+        },
+        "unseen_blind_box_clutter": {
+          "mean_iou": 0.5278,
+          "recall_iou50": 0.5
+        },
+        "blur_and_glare_audit": {
+          "mean_iou": 0.53,
+          "recall_iou50": 0.5
+        }
+      },
+      "tested_device": "Redmi Note 14 Pro+ (Snapdragon 7s Gen 3 SM7635, serial faa986f0)"
+    },
+    {
+      "name": "纯 OpenCV HSV 颜色阈值 + 轮廓分割 (无深度特征)",
+      "category": "classical_opencv",
+      "model_size_mb": 0.0,
+      "redmi_sm7635_fp32_ms": 2.4,
+      "redmi_sm7635_fp16_ms": null,
+      "redmi_sm7635_fps": 416.7,
+      "desktop_pc_latency_ms": {
+        "p50": 0.808,
+        "p95": 3.471,
+        "p99": 8.429,
+        "fps_p50": 1237.6
+      },
+      "mean_iou": 0.8936,
+      "unseen_blind_box_iou": 0.8906,
+      "center_60x60_hit_accuracy": 0.9459,
+      "occlusion_recovered": true,
+      "id_switch_to_distractor": 1,
+      "readability_f1": 0.8548,
+      "readability_false_positives_on_glare": 18,
+      "scenarios": {
+        "normal_front_to_side": {
+          "mean_iou": 0.9545,
+          "recall_iou50": 1.0
+        },
+        "occlusion_with_distractor": {
+          "mean_iou": 0.7616,
+          "recall_iou50": 0.7654
+        },
+        "unseen_blind_box_clutter": {
+          "mean_iou": 0.8906,
+          "recall_iou50": 1.0
+        },
+        "blur_and_glare_audit": {
+          "mean_iou": 0.9544,
+          "recall_iou50": 1.0
+        }
+      },
+      "tested_device": "Redmi Note 14 Pro+ (Snapdragon 7s Gen 3 SM7635, serial faa986f0)"
+    }
+  ],
+  "experimenter": "Chen Hanli (charlie1552818)",
+  "baseline_comparison_device": {
+    "market_name": "Redmi K40 Pro",
+    "model_number": "M2012K11C",
+    "soc_model": "SM8350 (Snapdragon 888)",
+    "fast_s1_tracker_p50_ms": 11.79,
+    "fast_s1_tracker_p95_ms": 13.69,
+    "sustained_fps": 79.4
+  }
+}
