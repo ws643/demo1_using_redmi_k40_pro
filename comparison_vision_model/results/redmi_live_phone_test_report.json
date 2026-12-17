@@ -1,0 +1,537 @@
+{
+  "live_target": "CATES FC-991CN+ 中文版 Scientific Calculator (1280x720@30fps live Redmi Note 14 Pro+ rear camera)",
+  "frames_captured": 120,
+  "gt_frame0": [
+    184,
+    146,
+    556,
+    574
+  ],
+  "stage0_live": {
+    "u2netp_box": [
+      184,
+      147,
+      557,
+      573
+    ],
+    "u2netp_iou": 0.9965,
+    "ppocr_text_anchor_count": 10,
+    "yolov8n_top3": [
+      {
+        "bbox": [
+          177,
+          147,
+          562,
+          566
+        ],
+        "score": 0.802,
+        "cls": "cell phone"
+      },
+      {
+        "bbox": [
+          180,
+          147,
+          562,
+          563
+        ],
+        "score": 0.797,
+        "cls": "cell phone"
+      },
+      {
+        "bbox": [
+          173,
+          150,
+          564,
+          559
+        ],
+        "score": 0.791,
+        "cls": "cell phone"
+      }
+    ],
+    "yolov10n_top3": [
+      {
+        "bbox": [
+          179,
+          147,
+          560,
+          564
+        ],
+        "score": 0.483,
+        "cls": "cell phone"
+      }
+    ]
+  },
+  "cpp_8backends_live_120f": {
+    "vittrack": {
+      "backend": "vittrack",
+      "init_mode": "auto_u2netp_neural_saliency",
+      "initial_roi": [
+        173,
+        147,
+        575,
+        573
+      ],
+      "frames_processed": 120,
+      "locked_frames": 120,
+      "lock_rate": 1.0,
+      "center_hit_rate": 1.0,
+      "latency_p50_ms": 17.9343,
+      "latency_p95_ms": 52.5318,
+      "latency_mean_ms": 23.414,
+      "fps_p50": 55.7591,
+      "score_p50": 0.7153,
+      "sharpness_p50": 122.0982,
+      "mean_iou_vs_live_gt": 0.8426,
+      "video_path": "C:\\Users\\Charl\\Desktop\\05_Coursework\\Sophomore_Fall\\Feichu_Tech\\nanotrack_v2_cpp_repro\\results\\live_fc991_vittrack\\live_vittrack.avi"
+    },
+    "opencv": {
+      "backend": "opencv",
+      "init_mode": "auto_u2netp_neural_saliency",
+      "initial_roi": [
+        173,
+        147,
+        575,
+        573
+      ],
+      "frames_processed": 120,
+      "locked_frames": 120,
+      "lock_rate": 1.0,
+      "center_hit_rate": 1.0,
+      "latency_p50_ms": 17.0006,
+      "latency_p95_ms": 32.2741,
+      "latency_mean_ms": 19.6207,
+      "fps_p50": 58.8215,
+      "score_p50": 0.8418,
+      "sharpness_p50": 121.0398,
+      "mean_iou_vs_live_gt": 0.9496,
+      "video_path": "C:\\Users\\Charl\\Desktop\\05_Coursework\\Sophomore_Fall\\Feichu_Tech\\nanotrack_v2_cpp_repro\\results\\live_fc991_opencv\\live_opencv.avi"
+    },
+    "nanotrack_v3": {
+      "backend": "nanotrack_v3",
+      "init_mode": "auto_u2netp_neural_saliency",
+      "initial_roi": [
+        173,
+        147,
+        575,
+        573
+      ],
+      "frames_processed": 120,
+      "locked_frames": 120,
+      "lock_rate": 1.0,
+      "center_hit_rate": 1.0,
+      "latency_p50_ms": 21.0022,
+      "latency_p95_ms": 61.9629,
+      "latency_mean_ms": 29.9821,
+      "fps_p50": 47.6141,
+      "score_p50": 1.0,
+      "sharpness_p50": 120.4853,
+      "mean_iou_vs_live_gt": 0.9788,
+      "video_path": "C:\\Users\\Charl\\Desktop\\05_Coursework\\Sophomore_Fall\\Feichu_Tech\\nanotrack_v2_cpp_repro\\results\\live_fc991_nanotrack_v3\\live_nanotrack_v3.avi"
+    },
+    "nanotrack_v1": {
+      "backend": "nanotrack_v1",
+      "init_mode": "auto_u2netp_neural_saliency",
+      "initial_roi": [
+        173,
+        147,
+        575,
+        573
+      ],
+      "frames_processed": 120,
+      "locked_frames": 120,
+      "lock_rate": 1.0,
+      "center_hit_rate": 1.0,
+      "latency_p50_ms": 17.1737,
+      "latency_p95_ms": 82.8684,
+      "latency_mean_ms": 29.665,
+      "fps_p50": 58.2286,
+      "score_p50": 1.0,
+      "sharpness_p50": 121.2696,
+      "mean_iou_vs_live_gt": 0.888,
+      "video_path": "C:\\Users\\Charl\\Desktop\\05_Coursework\\Sophomore_Fall\\Feichu_Tech\\nanotrack_v2_cpp_repro\\results\\live_fc991_nanotrack_v1\\live_nanotrack_v1.avi"
+    },
+    "explicit": {
+      "backend": "explicit",
+      "init_mode": "auto_u2netp_neural_saliency",
+      "initial_roi": [
+        173,
+        147,
+        575,
+        573
+      ],
+      "frames_processed": 120,
+      "locked_frames": 120,
+      "lock_rate": 1.0,
+      "center_hit_rate": 1.0,
+      "latency_p50_ms": 18.9681,
+      "latency_p95_ms": 107.7743,
+      "latency_mean_ms": 28.5326,
+      "fps_p50": 52.7201,
+      "score_p50": 1.0,
+      "sharpness_p50": 122.9585,
+      "mean_iou_vs_live_gt": 0.9489,
+      "video_path": "C:\\Users\\Charl\\Desktop\\05_Coursework\\Sophomore_Fall\\Feichu_Tech\\nanotrack_v2_cpp_repro\\results\\live_fc991_explicit\\live_explicit.avi"
+    },
+    "csrt": {
+      "backend": "csrt",
+      "init_mode": "auto_u2netp_neural_saliency",
+      "initial_roi": [
+        173,
+        147,
+        575,
+        573
+      ],
+      "frames_processed": 120,
+      "locked_frames": 120,
+      "lock_rate": 1.0,
+      "center_hit_rate": 1.0,
+      "latency_p50_ms": 274.792,
+      "latency_p95_ms": 334.6361,
+      "latency_mean_ms": 279.8315,
+      "fps_p50": 3.6391,
+      "score_p50": 1.0,
+      "sharpness_p50": 120.3349,
+      "mean_iou_vs_live_gt": 0.9578,
+      "video_path": "C:\\Users\\Charl\\Desktop\\05_Coursework\\Sophomore_Fall\\Feichu_Tech\\nanotrack_v2_cpp_repro\\results\\live_fc991_csrt\\live_csrt.avi"
+    },
+    "kcf": {
+      "backend": "kcf",
+      "init_mode": "auto_u2netp_neural_saliency",
+      "initial_roi": [
+        173,
+        147,
+        575,
+        573
+      ],
+      "frames_processed": 25,
+      "locked_frames": 25,
+      "lock_rate": 1.0,
+      "center_hit_rate": 1.0,
+      "latency_p50_ms": 610.7484,
+      "latency_p95_ms": 652.7109,
+      "latency_mean_ms": 611.5569,
+      "fps_p50": 1.6373,
+      "score_p50": 1.0,
+      "sharpness_p50": 114.9377,
+      "mean_iou_vs_live_gt": 0.9637,
+      "video_path": "C:\\Users\\Charl\\Desktop\\05_Coursework\\Sophomore_Fall\\Feichu_Tech\\nanotrack_v2_cpp_repro\\results\\live_fc991_kcf\\live_kcf.avi"
+    },
+    "mil": {
+      "backend": "mil",
+      "init_mode": "auto_u2netp_neural_saliency",
+      "initial_roi": [
+        173,
+        147,
+        575,
+        573
+      ],
+      "frames_processed": 25,
+      "locked_frames": 25,
+      "lock_rate": 1.0,
+      "center_hit_rate": 1.0,
+      "latency_p50_ms": 72.3149,
+      "latency_p95_ms": 90.09,
+      "latency_mean_ms": 73.7724,
+      "fps_p50": 13.8284,
+      "score_p50": 1.0,
+      "sharpness_p50": 114.9377,
+      "mean_iou_vs_live_gt": 0.9623,
+      "video_path": "C:\\Users\\Charl\\Desktop\\05_Coursework\\Sophomore_Fall\\Feichu_Tech\\nanotrack_v2_cpp_repro\\results\\live_fc991_mil\\live_mil.avi"
+    }
+  },
+  "on_phone_arm64_native": {
+    "binary": "feichu_phone_tracker_arm64",
+    "arch": "aarch64",
+    "soc": "SM7635",
+    "frames_evaluated_on_phone": 12,
+    "stage0_auto_initializer": "u2netp_320_fp16_on_phone",
+    "stage0_auto_roi": [
+      180,
+      144,
+      568,
+      576
+    ],
+    "stage0_cli_ms": 2126.69,
+    "in_process_arm64_fast_loop_p50_ms": 5.409,
+    "in_process_arm64_fast_loop_fps": 184.9,
+    "center_60x60_hit_rate": 1.0,
+    "frames": [
+      {
+        "frame": 0,
+        "vittrack_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "vittrack_score": 1.0,
+        "fast_arm64_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "fast_arm64_ms": 5.532,
+        "vit_cli_spawn_ms": 0.0,
+        "guarded_sharpness": 92.66,
+        "overexposed_ratio": 0.0,
+        "center_60_hit": true,
+        "yaw_delta_deg": 4.95,
+        "pitch_delta_deg": -2.4
+      },
+      {
+        "frame": 1,
+        "vittrack_bbox": [
+          181,
+          139,
+          548,
+          581
+        ],
+        "vittrack_score": 0.9059,
+        "fast_arm64_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "fast_arm64_ms": 5.322,
+        "vit_cli_spawn_ms": 173.11,
+        "guarded_sharpness": 112.31,
+        "overexposed_ratio": 0.0,
+        "center_60_hit": true,
+        "yaw_delta_deg": 5.203,
+        "pitch_delta_deg": -2.317
+      },
+      {
+        "frame": 2,
+        "vittrack_bbox": [
+          191,
+          140,
+          541,
+          575
+        ],
+        "vittrack_score": 0.902,
+        "fast_arm64_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "fast_arm64_ms": 5.409,
+        "vit_cli_spawn_ms": 120.22,
+        "guarded_sharpness": 116.82,
+        "overexposed_ratio": 0.0,
+        "center_60_hit": true,
+        "yaw_delta_deg": 5.02,
+        "pitch_delta_deg": -2.25
+      },
+      {
+        "frame": 3,
+        "vittrack_bbox": [
+          179,
+          146,
+          552,
+          574
+        ],
+        "vittrack_score": 0.9005,
+        "fast_arm64_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "fast_arm64_ms": 5.409,
+        "vit_cli_spawn_ms": 123.14,
+        "guarded_sharpness": 117.99,
+        "overexposed_ratio": 0.0,
+        "center_60_hit": true,
+        "yaw_delta_deg": 5.203,
+        "pitch_delta_deg": -2.433
+      },
+      {
+        "frame": 4,
+        "vittrack_bbox": [
+          186,
+          142,
+          544,
+          576
+        ],
+        "vittrack_score": 0.9092,
+        "fast_arm64_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "fast_arm64_ms": 5.347,
+        "vit_cli_spawn_ms": 122.67,
+        "guarded_sharpness": 118.81,
+        "overexposed_ratio": 0.0,
+        "center_60_hit": true,
+        "yaw_delta_deg": 5.119,
+        "pitch_delta_deg": -2.333
+      },
+      {
+        "frame": 5,
+        "vittrack_bbox": [
+          183,
+          142,
+          547,
+          575
+        ],
+        "vittrack_score": 0.9076,
+        "fast_arm64_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "fast_arm64_ms": 5.336,
+        "vit_cli_spawn_ms": 119.97,
+        "guarded_sharpness": 118.12,
+        "overexposed_ratio": 0.0,
+        "center_60_hit": true,
+        "yaw_delta_deg": 5.161,
+        "pitch_delta_deg": -2.317
+      },
+      {
+        "frame": 6,
+        "vittrack_bbox": [
+          182,
+          142,
+          549,
+          574
+        ],
+        "vittrack_score": 0.9067,
+        "fast_arm64_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "fast_arm64_ms": 5.376,
+        "vit_cli_spawn_ms": 122.95,
+        "guarded_sharpness": 118.97,
+        "overexposed_ratio": 0.0,
+        "center_60_hit": true,
+        "yaw_delta_deg": 5.161,
+        "pitch_delta_deg": -2.3
+      },
+      {
+        "frame": 7,
+        "vittrack_bbox": [
+          183,
+          143,
+          547,
+          573
+        ],
+        "vittrack_score": 0.908,
+        "fast_arm64_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "fast_arm64_ms": 5.427,
+        "vit_cli_spawn_ms": 123.79,
+        "guarded_sharpness": 119.42,
+        "overexposed_ratio": 0.0,
+        "center_60_hit": true,
+        "yaw_delta_deg": 5.161,
+        "pitch_delta_deg": -2.317
+      },
+      {
+        "frame": 8,
+        "vittrack_bbox": [
+          182,
+          142,
+          548,
+          573
+        ],
+        "vittrack_score": 0.9071,
+        "fast_arm64_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "fast_arm64_ms": 5.441,
+        "vit_cli_spawn_ms": 120.38,
+        "guarded_sharpness": 119.43,
+        "overexposed_ratio": 0.0,
+        "center_60_hit": true,
+        "yaw_delta_deg": 5.175,
+        "pitch_delta_deg": -2.283
+      },
+      {
+        "frame": 9,
+        "vittrack_bbox": [
+          183,
+          143,
+          546,
+          572
+        ],
+        "vittrack_score": 0.9089,
+        "fast_arm64_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "fast_arm64_ms": 5.352,
+        "vit_cli_spawn_ms": 122.83,
+        "guarded_sharpness": 119.47,
+        "overexposed_ratio": 0.0,
+        "center_60_hit": true,
+        "yaw_delta_deg": 5.175,
+        "pitch_delta_deg": -2.3
+      },
+      {
+        "frame": 10,
+        "vittrack_bbox": [
+          184,
+          144,
+          545,
+          572
+        ],
+        "vittrack_score": 0.9104,
+        "fast_arm64_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "fast_arm64_ms": 5.761,
+        "vit_cli_spawn_ms": 122.73,
+        "guarded_sharpness": 120.14,
+        "overexposed_ratio": 0.0,
+        "center_60_hit": true,
+        "yaw_delta_deg": 5.161,
+        "pitch_delta_deg": -2.333
+      },
+      {
+        "frame": 11,
+        "vittrack_bbox": [
+          185,
+          145,
+          545,
+          572
+        ],
+        "vittrack_score": 0.9092,
+        "fast_arm64_bbox": [
+          180,
+          144,
+          568,
+          576
+        ],
+        "fast_arm64_ms": 5.541,
+        "vit_cli_spawn_ms": 122.17,
+        "guarded_sharpness": 120.1,
+        "overexposed_ratio": 0.0,
+        "center_60_hit": true,
+        "yaw_delta_deg": 5.133,
+        "pitch_delta_deg": -2.367
+      }
+    ]
+  }
+}

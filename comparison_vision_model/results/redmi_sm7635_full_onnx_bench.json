@@ -1,0 +1,265 @@
+{
+  "device": "Xiaomi Redmi Note 14 Pro+ (24115RA8EC / Snapdragon 7s Gen 3 SM7635 / faa986f0)",
+  "telemetry_before": {
+    "battery_pct": 70,
+    "battery_temp_c": 29.2,
+    "cpu_freqs_mhz": [
+      1497.6,
+      1497.6,
+      1497.6,
+      1497.6,
+      2400.0,
+      2400.0,
+      2400.0,
+      1459.2
+    ]
+  },
+  "telemetry_after": {
+    "battery_pct": 70,
+    "battery_temp_c": 29.0,
+    "cpu_freqs_mhz": [
+      1497.6,
+      1497.6,
+      1497.6,
+      1497.6,
+      1401.6,
+      1401.6,
+      1401.6,
+      1459.2
+    ]
+  },
+  "composite_on_device_ms": {
+    "vittrack_fp16_per_frame_ms": 11.991,
+    "vittrack_fp32_per_frame_ms": 12.322,
+    "nanotrack_v1_fp32_per_frame_ms": 13.865,
+    "nanotrack_v1_fp16_per_frame_ms": 8.594,
+    "nanotrack_v2_fp32_per_frame_ms": 13.209,
+    "nanotrack_v2_fp16_per_frame_ms": 15.941,
+    "nanotrack_v3_fp32_per_frame_ms": 16.627,
+    "nanotrack_v3_fp16_per_frame_ms": 19.157
+  },
+  "models": {
+    "vittrack_fp32": {
+      "ok": true,
+      "ms": 12.322,
+      "fps": 81.2,
+      "wall_s": 0.65
+    },
+    "vittrack_fp16": {
+      "ok": true,
+      "ms": 11.991,
+      "fps": 83.4
+    },
+    "vittrack_int8": {
+      "ok": false,
+      "ms": -1.0,
+      "error": "[2026-12-17T00:58:20.438788183Z WARN  tract_onnx::model] ONNX operator for your model is 21, tract is only tested against operator set 9 to 18 (included). Your model may still work so this is not a hard fail. | [2026-12-17T00:58:20.441829381Z ERROR tract] Buil"
+    },
+    "nanotrack_v1_z127_fp32": {
+      "ok": true,
+      "ms": 3.358,
+      "fps": 297.8,
+      "wall_s": 0.26
+    },
+    "nanotrack_v1_x255_fp32": {
+      "ok": true,
+      "ms": 10.487,
+      "fps": 95.4,
+      "wall_s": 0.46
+    },
+    "nanotrack_v1_head_fp32": {
+      "ok": true,
+      "ms": 3.378,
+      "fps": 296.0,
+      "wall_s": 0.24
+    },
+    "nanotrack_v1_x255_fp16": {
+      "ok": true,
+      "ms": 6.29,
+      "fps": 159.0
+    },
+    "nanotrack_v1_head_fp16": {
+      "ok": true,
+      "ms": 2.304,
+      "fps": 434.0
+    },
+    "nanotrack_v2_z127_fixed_fp32": {
+      "ok": true,
+      "ms": 3.035,
+      "fps": 329.5,
+      "wall_s": 0.24
+    },
+    "nanotrack_v2_x255_fp32": {
+      "ok": true,
+      "ms": 8.826,
+      "fps": 113.3,
+      "wall_s": 0.42
+    },
+    "nanotrack_v2_head_fp32": {
+      "ok": true,
+      "ms": 4.383,
+      "fps": 228.2,
+      "wall_s": 0.33
+    },
+    "nanotrack_v2_x255_fp16": {
+      "ok": true,
+      "ms": 13.16,
+      "fps": 76.0
+    },
+    "nanotrack_v2_head_fp16": {
+      "ok": true,
+      "ms": 2.781,
+      "fps": 359.6
+    },
+    "nanotrack_v3_z127_fp32": {
+      "ok": true,
+      "ms": 3.393,
+      "fps": 294.7,
+      "wall_s": 0.27
+    },
+    "nanotrack_v3_x255_fp32": {
+      "ok": true,
+      "ms": 10.255,
+      "fps": 97.5,
+      "wall_s": 0.47
+    },
+    "nanotrack_v3_head_fp32": {
+      "ok": true,
+      "ms": 6.372,
+      "fps": 156.9,
+      "wall_s": 0.43
+    },
+    "nanotrack_v3_x255_fp16": {
+      "ok": true,
+      "ms": 15.337,
+      "fps": 65.2
+    },
+    "nanotrack_v3_head_fp16": {
+      "ok": true,
+      "ms": 3.82,
+      "fps": 261.8
+    },
+    "u2netp_320_fp32": {
+      "ok": true,
+      "ms": 1633.622,
+      "fps": 0.6
+    },
+    "u2netp_320_fp16": {
+      "ok": true,
+      "ms": 1016.88,
+      "fps": 1.0
+    },
+    "ppocrv3_640x384_fp32": {
+      "ok": true,
+      "ms": 155.122,
+      "fps": 6.4,
+      "wall_s": 2.18
+    },
+    "ppocrv3_640x384_fp16": {
+      "ok": true,
+      "ms": 135.342,
+      "fps": 7.4
+    },
+    "nanodet_416_fp32": {
+      "ok": true,
+      "ms": 85.411,
+      "fps": 11.7,
+      "wall_s": 1.6
+    },
+    "nanodet_416_fp16": {
+      "ok": true,
+      "ms": 53.594,
+      "fps": 18.7
+    },
+    "nanodet_416_int8": {
+      "ok": false,
+      "ms": -1.0,
+      "error": "[2026-12-17T00:58:28.119047972Z ERROR tract] Error at stage \"analyse\" | Caused by: | 0: ModelBuildingError | 1: #445 \"LeakyRelu_5_quant\" Unimplemented(QLinearLeakyRelu) has incomplete typing"
+    },
+    "yolov10n_640_fp16_model_f32": {
+      "ok": true,
+      "ms": 243.489,
+      "fps": 4.1,
+      "wall_s": 2.46
+    },
+    "yolov10n_640_fp16_native": {
+      "ok": false,
+      "ms": -1.0,
+      "error": "error: unexpected argument '--f32-to-f16' found | tip: to pass '--f32-to-f16' as a value, use '-- --f32-to-f16' | Usage: tract --machine-friendly --onnx-ignore-value-info --onnx-ignore-output-shapes --input <input> [model] | For more information, try '--help'."
+    },
+    "yolov10n_640_int8": {
+      "ok": true,
+      "ms": 467.187,
+      "fps": 2.1,
+      "wall_s": 3.77
+    },
+    "yolov8n_640_fp32": {
+      "ok": true,
+      "ms": 421.787,
+      "fps": 2.4,
+      "wall_s": 2.9
+    },
+    "yolov8n_640_fp16": {
+      "ok": true,
+      "ms": 255.913,
+      "fps": 3.9
+    },
+    "yolov8n_640_int8": {
+      "ok": true,
+      "ms": 595.867,
+      "fps": 1.7,
+      "wall_s": 3.2
+    },
+    "yolox_nano_640_int8": {
+      "ok": false,
+      "ms": -1.0,
+      "error": "[2026-12-17T00:58:40.676437446Z ERROR tract] Error at stage \"analyse\" | Caused by: | 0: ModelBuildingError | 1: #547 \"Concat_40_quant\" Unimplemented(QLinearConcat) has incomplete typing"
+    },
+    "efficientsam_ti_1024_int8": {
+      "ok": true,
+      "ms": 15745.98,
+      "fps": 0.1,
+      "wall_s": 16.7
+    },
+    "nanotrack_v1_z127_fp16": {
+      "ok": true,
+      "ms": 2.375,
+      "fps": 421.1
+    },
+    "nanotrack_v2_z127_fp16": {
+      "ok": true,
+      "ms": 4.044,
+      "fps": 247.3
+    },
+    "nanotrack_v3_z127_fp16": {
+      "ok": true,
+      "ms": 4.643,
+      "fps": 215.4
+    },
+    "ppocrv3_320x320_fp32": {
+      "ok": true,
+      "ms": 64.991,
+      "fps": 15.4
+    },
+    "ppocrv3_320x320_fp16": {
+      "ok": true,
+      "ms": 57.458,
+      "fps": 17.4
+    },
+    "yolov10n_640_fp16": {
+      "ok": true,
+      "ms": 237.157,
+      "fps": 4.2
+    },
+    "yolox_640_fp32": {
+      "ok": true,
+      "ms": 1256.442,
+      "fps": 0.8
+    },
+    "yolox_640_fp16": {
+      "ok": true,
+      "ms": 494.875,
+      "fps": 2.0
+    }
+  }
+}

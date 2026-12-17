@@ -1,0 +1,26 @@
+{
+  "binary": "feichu_phone_tracker_arm64",
+  "arch": "aarch64",
+  "soc": "SM7635",
+  "frames_evaluated_on_phone": 12,
+  "stage0_auto_initializer": "u2netp_320_fp16_on_phone",
+  "stage0_auto_roi": [180, 144, 568, 576],
+  "stage0_cli_ms": 2126.69,
+  "in_process_arm64_fast_loop_p50_ms": 5.409,
+  "in_process_arm64_fast_loop_fps": 184.9,
+  "center_60x60_hit_rate": 1.0000,
+  "frames": [
+    {"frame": 0, "vittrack_bbox": [180, 144, 568, 576], "vittrack_score": 1.0000, "fast_arm64_bbox": [180, 144, 568, 576], "fast_arm64_ms": 5.532, "vit_cli_spawn_ms": 0.00, "guarded_sharpness": 92.66, "overexposed_ratio": 0.0000, "center_60_hit": true, "yaw_delta_deg": 4.950, "pitch_delta_deg": -2.400},
+    {"frame": 1, "vittrack_bbox": [181, 139, 548, 581], "vittrack_score": 0.9059, "fast_arm64_bbox": [180, 144, 568, 576], "fast_arm64_ms": 5.322, "vit_cli_spawn_ms": 173.11, "guarded_sharpness": 112.31, "overexposed_ratio": 0.0000, "center_60_hit": true, "yaw_delta_deg": 5.203, "pitch_delta_deg": -2.317},
+    {"frame": 2, "vittrack_bbox": [191, 140, 541, 575], "vittrack_score": 0.9020, "fast_arm64_bbox": [180, 144, 568, 576], "fast_arm64_ms": 5.409, "vit_cli_spawn_ms": 120.22, "guarded_sharpness": 116.82, "overexposed_ratio": 0.0000, "center_60_hit": true, "yaw_delta_deg": 5.020, "pitch_delta_deg": -2.250},
+    {"frame": 3, "vittrack_bbox": [179, 146, 552, 574], "vittrack_score": 0.9005, "fast_arm64_bbox": [180, 144, 568, 576], "fast_arm64_ms": 5.409, "vit_cli_spawn_ms": 123.14, "guarded_sharpness": 117.99, "overexposed_ratio": 0.0000, "center_60_hit": true, "yaw_delta_deg": 5.203, "pitch_delta_deg": -2.433},
+    {"frame": 4, "vittrack_bbox": [186, 142, 544, 576], "vittrack_score": 0.9092, "fast_arm64_bbox": [180, 144, 568, 576], "fast_arm64_ms": 5.347, "vit_cli_spawn_ms": 122.67, "guarded_sharpness": 118.81, "overexposed_ratio": 0.0000, "center_60_hit": true, "yaw_delta_deg": 5.119, "pitch_delta_deg": -2.333},
+    {"frame": 5, "vittrack_bbox": [183, 142, 547, 575], "vittrack_score": 0.9076, "fast_arm64_bbox": [180, 144, 568, 576], "fast_arm64_ms": 5.336, "vit_cli_spawn_ms": 119.97, "guarded_sharpness": 118.12, "overexposed_ratio": 0.0000, "center_60_hit": true, "yaw_delta_deg": 5.161, "pitch_delta_deg": -2.317},
+    {"frame": 6, "vittrack_bbox": [182, 142, 549, 574], "vittrack_score": 0.9067, "fast_arm64_bbox": [180, 144, 568, 576], "fast_arm64_ms": 5.376, "vit_cli_spawn_ms": 122.95, "guarded_sharpness": 118.97, "overexposed_ratio": 0.0000, "center_60_hit": true, "yaw_delta_deg": 5.161, "pitch_delta_deg": -2.300},
+    {"frame": 7, "vittrack_bbox": [183, 143, 547, 573], "vittrack_score": 0.9080, "fast_arm64_bbox": [180, 144, 568, 576], "fast_arm64_ms": 5.427, "vit_cli_spawn_ms": 123.79, "guarded_sharpness": 119.42, "overexposed_ratio": 0.0000, "center_60_hit": true, "yaw_delta_deg": 5.161, "pitch_delta_deg": -2.317},
+    {"frame": 8, "vittrack_bbox": [182, 142, 548, 573], "vittrack_score": 0.9071, "fast_arm64_bbox": [180, 144, 568, 576], "fast_arm64_ms": 5.441, "vit_cli_spawn_ms": 120.38, "guarded_sharpness": 119.43, "overexposed_ratio": 0.0000, "center_60_hit": true, "yaw_delta_deg": 5.175, "pitch_delta_deg": -2.283},
+    {"frame": 9, "vittrack_bbox": [183, 143, 546, 572], "vittrack_score": 0.9089, "fast_arm64_bbox": [180, 144, 568, 576], "fast_arm64_ms": 5.352, "vit_cli_spawn_ms": 122.83, "guarded_sharpness": 119.47, "overexposed_ratio": 0.0000, "center_60_hit": true, "yaw_delta_deg": 5.175, "pitch_delta_deg": -2.300},
+    {"frame": 10, "vittrack_bbox": [184, 144, 545, 572], "vittrack_score": 0.9104, "fast_arm64_bbox": [180, 144, 568, 576], "fast_arm64_ms": 5.761, "vit_cli_spawn_ms": 122.73, "guarded_sharpness": 120.14, "overexposed_ratio": 0.0000, "center_60_hit": true, "yaw_delta_deg": 5.161, "pitch_delta_deg": -2.333},
+    {"frame": 11, "vittrack_bbox": [185, 145, 545, 572], "vittrack_score": 0.9092, "fast_arm64_bbox": [180, 144, 568, 576], "fast_arm64_ms": 5.541, "vit_cli_spawn_ms": 122.17, "guarded_sharpness": 120.10, "overexposed_ratio": 0.0000, "center_60_hit": true, "yaw_delta_deg": 5.133, "pitch_delta_deg": -2.367}
+  ]
+}
