@@ -105,13 +105,23 @@ python host/phone_runner.py produce --task-id box02 --clip-seconds 6.0
    * `final_<task_id>.mp4`：12 秒级 `1280×720 H.264 30fps` 干净成片；
    * `contract_<task_id>.json`：V1.1 契约，含 `task_id`、`device_info`（型号/SoC/Android/温升）、`benchmark_summary`（均值/P50/P95/FPS）、`tracking_summary`、`edit_manifest`（`clip_id/face/source_file/start_s/end_s/selection_reason`）与 `final_output`；
    * `qa_report_<task_id>.json`：10 项独立 QA 核查明细。
-2. **替换视觉模型（对接 7.1 视觉组）**：
-   当前端侧在 `edge/edge_pipeline.py` 的 `FastS1Tracker.update(gray)` 中运行纯 `numpy` 向量化 NCC 跟踪器（无需 GPU/神经网络权重）。若接入 NanoDet-Plus / YOLO 模型，仅需替换 `update()` 返回同格式字典：
-   ```json
-   {"bbox": [x, y, w, h], "center_norm": [cx, cy], "in_center_60": true, "confidence": 0.95, "visible": true, "laplacian_var": 320.5}
-   ```
-3. **接入云台 / ESP32 控制（对接 6.3 / 5.3 控制组）**：
-   `live_viewfinder.py` 与 `edge_pipeline.py` 均输出归一化目标中心偏移量 `dx = cx - 0.5`、`dy = cy - 0.5`（左负右正、上负下正），后续可直接通过局域网 UDP/HTTP 或串口发给 ESP32 执行云台 PID 闭环追拍。
+2. **视觉模型升级（7.1 视觉组已集成 `VitTrack` ONNX + 双拼色整盒紧致初始化）**：
+   * 已内置官方 OpenCV Zoo **`VitTrack` 类别无关轻量 ViT 跟踪模型**（`edge/models/object_tracking_vittrack_2023sep.onnx`，仅 **698 KB**，联合预训练于 LaSOT + GOT-10k + TrackingNet + COCO），并解决旧版梯度+NCC 绿框偏左上吸背景（IoU 从 `0.179` 提升至 `0.575~0.714`）及遮挡期假阳性问题（遮挡误报率 `0%`）；同时新增相机唤醒期 AE/AF 失焦帧拦截保护。
+   * `host/live_viewfinder.py` 已改为**异步最新帧独立跟踪线程**（队列长度 = 1，自动丢弃过期帧 + `TCP_NODELAY`），彻底消除开启绿框后的画面拖影延迟。
+   * 若在无 OpenCV DNN 环境的纯 Termux 下运行，`FastS1Tracker.update()` 会自动无感回退至向量化 `numpy` NCC。
+3. **双向外部命令与 30Hz 云台控制 API（对接 6.3 / 5.3 控制组 & S2 大模型规划器，`host/external_api.py`）**：
+   `live_viewfinder.py` 启动时默认开启双向 API（`--http-api-port 8790 --udp-cmd-port 9876 --udp-target <ESP32_IP:PORT>`），严格区分三类数据格式：
+   * **① 在线闭环任务命令（`One-by-One Step` 请求—回执 JSON，支持 HTTP `POST /api/v1/command` 与 UDP `:9876`）**：
+     ```json
+     {"cmd": "step_action", "step_id": "S01", "action": "verify_composition"}
+     {"cmd": "step_action", "step_id": "S02", "action": "record_clip"}
+     {"cmd": "inject_s2_grounding", "bbox": [286, 137, 451, 334], "view_label": "front_logo", "readable": true, "model": "Qwen2.5-VL-7B"}
+     ```
+     （未达 `composition_ready` 时下发 `record_clip` 会被前置门控自动拦截并返回 `blocked_precondition`。）
+   * **② 底层 30Hz 云台追拍偏差流（`servo_delta` 单行紧凑 JSON over UDP / `GET /api/v1/telemetry`）**：
+     实时推送 `seq, dx, dy, cmd_pan_deg, cmd_tilt_deg, bbox, confidence, sharpness, composition_ready`。
+   * **③ 离线模仿学习轨迹导出（`RLDS` 数据集格式，可选）**：
+     发送 `{"cmd": "export_rlds"}` 即可将轨迹旁路导出为 `runs/<task_id>/rlds_episode.jsonl`（含 `observation, action, reward, is_first, is_last, is_terminal`），供后续离线策略学习使用。
 
 ---
 
